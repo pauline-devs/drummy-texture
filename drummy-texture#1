@@ -1,0 +1,48 @@
+# Liste de tes effets sonores importés
+##| mes_samples = [
+##|   "/Users/paulinerondeau/Desktop/samples_sp/Audio/samples_sp - Insert 22.wav",
+##|   "/Users/paulinerondeau/Desktop/samples_sp/Audio/samples_sp - Insert 21.wav",
+##|   "/Users/paulinerondeau/Desktop/samples_sp/Audio/samples_sp - Insert 62.wav"
+##| ]
+
+# === Auto-chargement de tes samples (1 à 67) ===
+mes_samples = (1..67).map do |i|
+  "/Users/paulinerondeau/Desktop/samples_sp/Audio/samples_sp - Insert #{i}.wav"
+end
+
+
+# Fonction de transformation FX
+define :transform_sample do |path|
+  sample path,
+    rate: choose([0.25, 0.5, 1, 1.5, 2]) * (one_in(2) ? 1 : -1),
+    amp: rrand(0.5, 1.5),
+    start: rrand(0.0, 0.3),
+    finish: rrand(0.7, 1.0),
+    attack: rrand(0, 0.05),
+    release: rrand(0.05, 0.2)
+  
+  with_fx :bitcrusher, bits: rrand_i(4, 8), sample_rate: rrand(4000, 15000) do
+    with_fx :reverb, mix: rrand(0.2, 0.8), room: rrand(0.3, 1.0) do
+      with_fx :echo, mix: rrand(0.2, 0.5), phase: rrand(0.1, 0.5) do
+        with_fx :slicer, phase: rrand(0.1, 0.25), mix: rrand(0.2, 0.7) do
+          with_fx :ixi_techno, phase: rrand(0.1, 0.5), res: rrand(0.2, 0.8) do
+            sample path,
+              rate: choose([0.25, 0.5, 1.0, 1.5]),
+              start: rrand(0.0, 0.2),
+              finish: rrand(0.8, 1.0),
+              amp: rrand(0.7, 1.5),
+              attack: 0.01,
+              release: 0.3
+          end
+        end
+      end
+    end
+  end
+end
+
+
+live_loop :fx_generator do
+  use_bpm 60
+  transform_sample choose(mes_samples)
+  sleep rrand(0.5, 2)
+end
